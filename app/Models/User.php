@@ -1,89 +1,44 @@
 <?php
+declare(strict_types=1);
 
-require_once __DIR__ . '/../../core/Database.php';
+namespace App\Models;
 
 final class User
 {
-    public static function findByEmail(string $email): ?array
+    public function __construct(
+        private ?int $id,
+        private string $name,
+        private string $email,
+        private ?string $passwordHash = null,
+        private ?string $phone = null,
+        private ?string $city = null,
+        private ?string $birthDate = null,
+        private ?string $aboutMe = null,
+        private ?string $createdAt = null
+    ) {}
+
+    public static function fromArray(array $row): self
     {
-        $stmt = Database::connection()->prepare(
-            'SELECT id, name, email, password_hash, created_at
-             FROM users
-             WHERE email = :email
-             LIMIT 1'
+        return new self(
+            isset($row['id']) ? (int) $row['id'] : null,
+            (string) $row['name'],
+            (string) $row['email'],
+            $row['password_hash'] ?? null,
+            $row['phone'] ?? null,
+            $row['city'] ?? null,
+            $row['birth_date'] ?? null,
+            $row['about_me'] ?? null,
+            $row['created_at'] ?? null
         );
-        $stmt->execute(['email' => $email]);
-        $user = $stmt->fetch(PDO::FETCH_ASSOC);
-
-        return $user ?: null;
     }
 
-    public static function findById(int $id): ?array
-    {
-        $stmt = Database::connection()->prepare(
-            'SELECT id, name, email, password_hash, phone, city, birth_date, about_me, created_at
-             FROM users
-             WHERE id = :id
-             LIMIT 1'
-        );
-        $stmt->execute(['id' => $id]);
-        $user = $stmt->fetch(PDO::FETCH_ASSOC);
-
-        return $user ?: null;
-    }
-
-    public static function create(string $name, string $email, string $passwordHash): int
-    {
-        $stmt = Database::connection()->prepare(
-            'INSERT INTO users (name, email, password_hash)
-             VALUES (:name, :email, :password_hash)'
-        );
-        $stmt->execute([
-            'name' => $name,
-            'email' => $email,
-            'password_hash' => $passwordHash,
-        ]);
-
-        return (int) Database::connection()->lastInsertId();
-    }
-
-    public static function updatePasswordHash(int $id, string $passwordHash): void
-    {
-        $stmt = Database::connection()->prepare(
-            'UPDATE users
-             SET password_hash = :password_hash
-             WHERE id = :id'
-        );
-        $stmt->execute([
-            'password_hash' => $passwordHash,
-            'id' => $id,
-        ]);
-    }
-
-    public static function updateProfile(
-        int $id,
-        string $name,
-        ?string $phone,
-        ?string $city,
-        ?string $birthDate,
-        ?string $aboutMe
-    ): void {
-        $stmt = Database::connection()->prepare(
-            'UPDATE users
-             SET name = :name,
-                 phone = :phone,
-                 city = :city,
-                 birth_date = :birth_date,
-                 about_me = :about_me
-             WHERE id = :id'
-        );
-        $stmt->execute([
-            'name' => $name,
-            'phone' => $phone,
-            'city' => $city,
-            'birth_date' => $birthDate,
-            'about_me' => $aboutMe,
-            'id' => $id,
-        ]);
-    }
+    public function getId(): ?int { return $this->id; }
+    public function getName(): string { return $this->name; }
+    public function getEmail(): string { return $this->email; }
+    public function getPasswordHash(): ?string { return $this->passwordHash; }
+    public function getPhone(): ?string { return $this->phone; }
+    public function getCity(): ?string { return $this->city; }
+    public function getBirthDate(): ?string { return $this->birthDate; }
+    public function getAboutMe(): ?string { return $this->aboutMe; }
+    public function getCreatedAt(): ?string { return $this->createdAt; }
 }

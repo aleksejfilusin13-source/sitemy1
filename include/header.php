@@ -10,7 +10,9 @@
 <header class="site-header">
     <div class="container">
         <nav class="site-nav" aria-label="Основная навигация">
-            <a class="site-nav__link" href="index.php">Список</a>
+            <a class="site-nav__link" href="index.php">Пользователи</a>
+            <a class="site-nav__link" href="index.php?action=courses">Курсы</a>
+            <a class="site-nav__link" href="index.php?action=products">Товары</a>
             <?php if (!empty($_SESSION['user_id'])): ?>
                 <a class="site-nav__link" href="index.php?action=profile">
                     Личный кабинет
